@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DW/172 Kitchen Ventilation Calculation Report</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2c3e50">
+
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #3498db;
+            --success: #27ae60;
+            --light: #ecf0f1;
+            --border: #bdc3c7;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9f9f9;
+            color: var(--primary);
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1, h2, h3 { color: var(--primary); margin-top: 0; }
+        .header-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .header-action {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .project-info {
+            background-color: var(--light);
+            border-left: 5px solid var(--accent);
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 150px;
+        }
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.85em;
+            color: var(--secondary);
+            text-transform: uppercase;
+        }
+        select, input {
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, input[type="date"]:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        button {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+        button:hover { background-color: #2980b9; }
+        button.remove-btn {
+            background-color: #e74c3c;
+            padding: 5px 10px;
+            font-size: 0.9em;
+        }
+        button.remove-btn:hover { background-color: #c0392b; }
+        
+        /* Action Button Styles */
+        .print-btn { background-color: var(--secondary); display: flex; align-items: center; gap: 8px; }
+        .print-btn:hover { background-color: #2c3e50; }
+        .export-btn { background-color: var(--success); display: flex; align-items: center; gap: 8px; }
+        .export-btn:hover { background-color: #219653; }
+        .save-btn { background-color: #8e44ad; display: flex; align-items: center; gap: 8px; }
+        .save-btn:hover { background-color: #732d91; }
+        .load-btn { background-color: #e67e22; display: flex; align-items: center; gap: 8px; }
+        .load-btn:hover { background-color: #d35400; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 10px;
+            text-align: left;
+        }
+        th { background-color: var(--light); }
+        .summary-section {
+            background-color: var(--secondary);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        .summary-values {
+            text-align: right;
+        }
+        .alt-units {
+            font-size: 0.75em;
+            color: #bdc3c7;
+            margin-top: 4px;
+            font-weight: normal;
+        }
+        .total-highlight {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #f1c40f;
+        }
+        .makeup-highlight {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: var(--success);
+        }
+        .disclaimer {
+            font-size: 0.8em;
+            color: #7f8c8d;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        /* --- Print Specific Styling --- */
+        @media print {
+            body { 
+                background-color: white; 
+                padding: 0; 
+                font-size: 12pt;
+            }
+            .no-print { 
+                display: none !important; 
+            }
+            .card { 
+                box-shadow: none; 
+                border: 1px solid #bdc3c7; 
+                page-break-inside: avoid;
+                margin-bottom: 15px;
+                padding: 15px;
+            }
+            .project-info {
+                background-color: transparent;
+                border: 2px solid var(--primary);
+                border-left: 2px solid var(--primary);
+            }
+            select, input { 
+                border: none; 
+                padding: 0; 
+                appearance: none; 
+                -webkit-appearance: none; 
+                -moz-appearance: none; 
+                background: transparent; 
+                font-weight: bold; 
+                color: black;
+                font-size: 1.1em;
+            }
+            input::placeholder {
+                color: transparent;
+            }
+            .summary-section { 
+                background-color: #ecf0f1 !important; 
+                color: black !important; 
+                border: 2px solid var(--primary);
+                -webkit-print-color-adjust: exact; 
+                print-color-adjust: exact; 
+            }
+            .alt-units { color: #555 !important; }
+            .total-highlight, .makeup-highlight { color: black !important; }
+            .hood-icon { stroke: black; } 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-action">
+        <div class="header-container">
+            <svg class="hood-icon" xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 2v4h4V2z" />
+                <path d="M4 14l3-8h10l3 8v4H4v-4z" />
+                <path d="M4 14h16" />
+                <path d="M7 14l2-4m3 4l2-4m3 4l2-4" stroke-width="1" />
+            </svg>
+            <div>
+                <h1>Calculation Report</h1>
+                <p class="no-print" style="margin:0; color:#7f8c8d;">BESA DW/172:2018 Kitchen Exhaust Rates</p>
+            </div>
+        </div>
+        <div class="action-buttons no-print">
+            <button class="save-btn" onclick="saveData()">💾 Save</button>
+            <button class="load-btn" onclick="document.getElementById('fileInput').click()">📂 Load</button>
+            <input type="file" id="fileInput" style="display: none;" accept=".json" onchange="loadData(event)">
+            
+            <button class="export-btn" onclick="exportToCSV()">📊 Export CSV</button>
+            <button class="print-btn" onclick="window.print()">🖨️ Print PDF</button>
+        </div>
+    </div>
+
+    <div class="card project-info">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Project Name</label>
+                <input type="text" id="projName" placeholder="e.g. Grand Hotel Kitchen Refurbishment">
+            </div>
+            <div class="form-group">
+                <label>Project Location</label>
+                <input type="text" id="projLoc" placeholder="e.g. Dubai, UAE">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Client / Architect</label>
+                <input type="text" id="clientName" placeholder="Client Name">
+            </div>
+            <div class="form-group">
+                <label>Designed By</label>
+                <input type="text" id="designerName" placeholder="Engineer Name">
+            </div>
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="docDate">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Hood Tag No.</label>
+                <input type="text" id="hoodTag" placeholder="e.g. EXH-01">
+            </div>
+            <div class="form-group">
+                <label>Hood Location</label>
+                <input type="text" id="hoodLoc" placeholder="e.g. Main Kitchen / Ground Floor">
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h2 class="no-print">1. Cooking Equipment Schedule</h2>
+        
+        <div class="form-row no-print">
+            <div class="form-group" style="flex: 2;">
+                <label for="eqType">Equipment Type</label>
+                <select id="eqType" onchange="toggleCustom()">
+                    <option value="custom">-- Add Custom Equipment --</option>
+                    <optgroup label="Miscellaneous">
+                        <option value="0.03" selected>Benches, Spreaders & Worktops - 0.03</option>
+                        <option value="0.15">Sink - 0.15</option>
+                        <option value="0.40">Pass Through Dishwasher - 0.40</option>
+                        <option value="0.40">Pan / Utensil Wash Machine - 0.40</option>
+                        <option value="0.03">Coffee Maker - 0.03</option>
+                        <option value="0.03">Microwave / Toaster - 0.03</option>
+                        <option value="0.20">Bains Marie / Hot Cupboard (Gas) - 0.20</option>
+                        <option value="0.15">Bains Marie / Hot Cupboard (Elec) - 0.15</option>
+                        <option value="0.15">Chip Scuttle (Elec) - 0.15</option>
+                        <option value="0.24">Servery Counter - Hot Food (Gas/Elec) - 0.24</option>
+                        <option value="0.25">Water Boiler / Beverage Unit (Gas) - 0.25</option>
+                        <option value="0.20">Water Boiler / Beverage Unit (Elec) - 0.20</option>
+                    </optgroup>
+                    <optgroup label="Boiling / Roasting / Steaming">
+                        <option value="0.20">Induction Hob / Ceramic Stove (Elec) - 0.20</option>
+                        <option value="0.15">Combination Microwave Ovens (Elec) - 0.15</option>
+                        <option value="0.40">Open-Top Range & Oven (Gas) - 0.40</option>
+                        <option value="0.30">Open-Top Range & Oven (Elec) - 0.30</option>
+                        <option value="0.60">Solid Top Oven Range (Gas) - 0.60</option>
+                        <option value="0.51">Solid Top Oven Range (Elec) - 0.51</option>
+                        <option value="0.35">Boiling Table / Stock Pot Stove (Gas) - 0.35</option>
+                        <option value="0.25">Boiling Table / Stock Pot Stove (Elec) - 0.25</option>
+                        <option value="0.35">Boiling Pan / Steam Kettle (Gas) - 0.35</option>
+                        <option value="0.25">Boiling Pan / Steam Kettle (Elec) - 0.25</option>
+                        <option value="0.60">Bratt Pan (Gas) - 0.60</option>
+                        <option value="0.50">Bratt Pan (Elec) - 0.50</option>
+                        <option value="0.90">Heavy Duty Multi/Bulk Pan (Elec) - 0.90</option>
+                        <option value="0.30">Pasta Cooker (Gas) - 0.30</option>
+                        <option value="0.20">Pasta Cooker (Elec) - 0.20</option>
+                        <option value="0.25">Roasting Oven (Gas) - 0.25</option>
+                        <option value="0.20">Roasting Oven (Elec) - 0.20</option>
+                        <option value="0.50">Tandoori Oven - Not Solid Fuel (Gas) - 0.50</option>
+                        <option value="0.33">Tandoori Oven - Not Solid Fuel (Elec) - 0.33</option>
+                        <option value="0.35">Combi Oven 6 grid (Gas) - 0.35</option>
+                        <option value="0.30">Combi Oven 6 grid (Elec) - 0.30</option>
+                        <option value="0.45">Combi Oven 10 grid (Gas) - 0.45</option>
+                        <option value="0.32">Combi Oven 10 grid (Elec) - 0.32</option>
+                        <option value="0.50">Combi Oven 12 grid (Gas) - 0.50</option>
+                        <option value="0.35">Combi Oven 12 grid (Elec) - 0.35</option>
+                        <option value="0.60">Combi Oven 20 grid (Gas) - 0.60</option>
+                        <option value="0.40">Combi Oven 20 grid (Elec) - 0.40</option>
+                        <option value="0.75">Combi Oven 40 grid (Gas) - 0.75</option>
+                        <option value="0.55">Combi Oven 40 grid (Elec) - 0.55</option>
+                        <option value="0.35">Atmospheric Steamer (Gas) - 0.35</option>
+                        <option value="0.20">Atmospheric Steamer (Elec) - 0.20</option>
+                        <option value="0.30">Pressure Steamer (Gas) - 0.30</option>
+                        <option value="0.20">Pressure Steamer (Elec) - 0.20</option>
+                        <option value="0.30">Dim Sum Steamer (Gas) - 0.30</option>
+                        <option value="0.20">Dim Sum Steamer (Elec) - 0.20</option>
+                        <option value="0.40">Fan-Assisted Convection Oven (Gas) - 0.40</option>
+                        <option value="0.30">Fan-Assisted Convection Oven (Elec) - 0.30</option>
+                        <option value="0.10">Holding Oven (Elec) - 0.10</option>
+                    </optgroup>
+                    <optgroup label="Frying">
+                        <option value="0.50">Deep Fat Fryer (Gas) - 0.50</option>
+                        <option value="0.45">Deep Fat Fryer (Elec) - 0.45</option>
+                        <option value="0.50">Pressure Fryer (Gas) - 0.50</option>
+                        <option value="0.45">Pressure Fryer (Elec) - 0.45</option>
+                    </optgroup>
+                    <optgroup label="Grilling & Broiling">
+                        <option value="0.30">Mild Steel Griddle (Gas) - 0.30</option>
+                        <option value="0.25">Mild Steel Griddle (Elec) - 0.25</option>
+                        <option value="0.45">Chrome Griddle / Plancha (Gas) - 0.45</option>
+                        <option value="0.40">Chrome Griddle / Plancha (Elec) - 0.40</option>
+                        <option value="0.27">Induction Griddle (Elec) - 0.27</option>
+                        <option value="0.45">Clam Shell / Contact Grill (Gas) - 0.45</option>
+                        <option value="0.34">Clam Shell / Contact Grill (Elec) - 0.34</option>
+                        <option value="0.75">Upright or Chain Broiler (Gas) - 0.75</option>
+                        <option value="0.55">Upright or Chain Broiler (Elec) - 0.55</option>
+                        <option value="0.75">Salamander Grill (Gas) - 0.75</option>
+                        <option value="0.55">Salamander Grill (Elec) - 0.55</option>
+                        <option value="0.75">Rotisserie - Not Solid Fuel (Gas) - 0.75</option>
+                        <option value="0.55">Rotisserie - Not Solid Fuel (Elec) - 0.55</option>
+                        <option value="0.75">Shawarma Kebab Machine (Gas) - 0.75</option>
+                        <option value="0.55">Shawarma Kebab Machine (Elec) - 0.55</option>
+                        <option value="0.95">Chargrill / Charbroiler (Gas) - 0.95</option>
+                        <option value="0.52">Chargrill / Charbroiler (Elec) - 0.52</option>
+                        <option value="0.75">Vaporizing Grill <16kW/m2 (Gas) - 0.75</option>
+                        <option value="0.40">Chinese Wok Range - Induction (Elec) - 0.40</option>
+                        <option value="0.90">Chinese Wok Range (Gas) - 0.90</option>
+                        <option value="1.00">Chinese Wok Range - Turbo (Gas) - 1.00</option>
+                    </optgroup>
+                    <optgroup label="Pizza Cooking & Baking">
+                        <option value="0.30">Conveyor Pizza Oven Single (Gas) - 0.30</option>
+                        <option value="0.25">Conveyor Pizza Oven Single (Elec) - 0.25</option>
+                        <option value="0.60">Conveyor Pizza Oven Double (Gas) - 0.60</option>
+                        <option value="0.50">Conveyor Pizza Oven Double (Elec) - 0.50</option>
+                        <option value="0.90">Conveyor Pizza Oven Triple (Gas) - 0.90</option>
+                        <option value="0.75">Conveyor Pizza Oven Triple (Elec) - 0.75</option>
+                        <option value="0.20">Deck Pizza Oven Single (Gas) - 0.20</option>
+                        <option value="0.15">Deck Pizza Oven Single (Elec) - 0.15</option>
+                        <option value="0.40">Deck Pizza Oven Double (Gas) - 0.40</option>
+                        <option value="0.30">Deck Pizza Oven Double (Elec) - 0.30</option>
+                        <option value="0.60">Deck Pizza Oven Triple (Gas) - 0.60</option>
+                        <option value="0.45">Deck Pizza Oven Triple (Elec) - 0.45</option>
+                        <option value="0.15">Pastry / Baking Oven Single (Gas) - 0.15</option>
+                        <option value="0.10">Pastry / Baking Oven Single (Elec) - 0.10</option>
+                        <option value="0.30">Pastry / Baking Oven Double (Gas) - 0.30</option>
+                        <option value="0.20">Pastry / Baking Oven Double (Elec) - 0.20</option>
+                        <option value="0.45">Pastry / Baking Oven Triple (Gas) - 0.45</option>
+                        <option value="0.30">Pastry / Baking Oven Triple (Elec) - 0.30</option>
+                    </optgroup>
+                    <optgroup label="Solid Fuel Cooking">
+                        <option value="0.96">Open Grill / BBQ / Charcoal Pit - 0.96</option>
+                        <option value="1.24">Enclosed Charcoal Oven - 1.24</option>
+                        <option value="0.45">Stone Hearth Oven - 0.45</option>
+                        <option value="0.55">Tandoori Oven - Solid Fuel - 0.55</option>
+                        <option value="0.85">Rotisserie - Solid Fuel - 0.85</option>
+                    </optgroup>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="eqWidth">Width (mm)</label>
+                <input type="number" id="eqWidth" placeholder="e.g. 900" min="0">
+            </div>
+            <div class="form-group">
+                <label for="eqDepth">Depth (mm)</label>
+                <input type="number" id="eqDepth" placeholder="e.g. 750" min="0">
+            </div>
+            <div class="form-group">
+                <button onclick="addEquipment()">Add Equipment</button>
+            </div>
+        </div>
+
+        <div class="form-row no-print" id="customFields" style="display: none;">
+            <div class="form-group" style="flex: 2;">
+                <label for="customName">Custom Equipment Name</label>
+                <input type="text" id="customName" placeholder="e.g. Specialty Steamer">
+            </div>
+            <div class="form-group">
+                <label for="customCoeff">Thermal Coefficient</label>
+                <input type="number" id="customCoeff" placeholder="e.g. 0.85" min="0" step="0.01">
+            </div>
+            <div class="form-group"></div>
+            <div class="form-group"></div>
+        </div>
+
+        <table id="equipmentTable">
+            <thead>
+                <tr>
+                    <th>Equipment</th>
+                    <th>Size (W x D mm)</th>
+                    <th>Coefficient</th>
+                    <th>Rate (m³/s)</th>
+                    <th>Rate (l/s)</th>
+                    <th class="no-print">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2 class="no-print">2. System Parameters</h2>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="canopyFactor">Canopy Configuration Factor</label>
+                <select id="canopyFactor" onchange="calculateTotal()">
+                    <optgroup label="Low Level Canopy">
+                        <option value="1.05">Low Level - Closed Both Ends (1.05)</option>
+                        <option value="1.10">Low Level - Open One End (1.10)</option>
+                        <option value="1.15">Low Level - Open Both Ends (1.15)</option>
+                    </optgroup>
+                    <optgroup label="Pass Over Canopy">
+                        <option value="1.05">Pass Over - Closed Both Ends (1.05)</option>
+                        <option value="1.10">Pass Over - Open One End (1.10)</option>
+                        <option value="1.15">Pass Over - Open Both Ends (1.15)</option>
+                    </optgroup>
+                    <optgroup label="Overhead Wall Canopy">
+                        <option value="1.15" selected>Overhead Wall - Closed Both Ends (1.15)</option>
+                        <option value="1.20">Overhead Wall - Open One End (1.20)</option>
+                        <option value="1.25">Overhead Wall - Open Both Ends (1.25)</option>
+                    </optgroup>
+                    <optgroup label="Island Canopy">
+                        <option value="1.15">Island - Closed Both Ends (1.15)</option>
+                        <option value="1.25">Island - Open One End (1.25)</option>
+                        <option value="1.35">Island - Open Both Ends (1.35)</option>
+                    </optgroup>
+                    <optgroup label="Overhead Wall, Island Mount Canopy">
+                        <option value="1.30">Wall Type, Island Mount - Closed Both Ends (1.30)</option>
+                        <option value="1.40">Wall Type, Island Mount - Open One End (1.40)</option>
+                        <option value="1.50">Wall Type, Island Mount - Open Both Ends (1.50)</option>
+                    </optgroup>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="makeupPercent">Make-Up Air Percentage (%)</label>
+                <input type="number" id="makeupPercent" value="85" min="50" max="100" onchange="calculateTotal()">
+            </div>
+        </div>
+    </div>
+
+    <div class="summary-section">
+        <div class="summary-row">
+            <span>Theoretical Equipment Extraction Rate:</span>
+            <span id="baseExtract">0.000 m³/s</span>
+        </div>
+        <div class="summary-row">
+            <span>Canopy Factor Multiplier:</span>
+            <span id="multiplierDisplay">x 1.15</span>
+        </div>
+        <hr style="border-color: #576574;">
+        
+        <div class="summary-row">
+            <span>Total Required Exhaust Rate:</span>
+            <div class="summary-values">
+                <div class="total-highlight" id="totalExtract">0 l/s</div>
+                <div class="alt-units" id="totalExtractAlt">0.000 m³/s | 0 CFM</div>
+            </div>
+        </div>
+        
+        <div class="summary-row" style="margin-top: 15px;">
+            <span>Required Make-Up Supply Air:</span>
+            <div class="summary-values">
+                <div class="makeup-highlight" id="makeupAir">0 l/s</div>
+                <div class="alt-units" id="makeupAirAlt">0.000 m³/s | 0 CFM</div>
+            </div>
+        </div>
+    </div>
+
+    <p class="disclaimer">
+        * Calculation method based on BESA DW/172:2018 Thermal Convection method. Conversions used: 1 m³/s = 1000 l/s | 1 m³/s = 2118.88 CFM.
+    </p>
+
+    <script>
+        document.getElementById('docDate').valueAsDate = new Date();
+
+        let equipmentList = [];
+        const CFM_MULTIPLIER = 2118.88;
+
+        function toggleCustom() {
+            const typeSelect = document.getElementById('eqType');
+            const customFields = document.getElementById('customFields');
+            if (typeSelect.value === "custom") {
+                customFields.style.display = "flex";
+            } else {
+                customFields.style.display = "none";
+            }
+        }
+
+        function addEquipment() {
+            const typeSelect = document.getElementById('eqType');
+            let name, coeff;
+
+            if (typeSelect.value === "custom") {
+                name = document.getElementById('customName').value;
+                coeff = parseFloat(document.getElementById('customCoeff').value);
+                if (!name || isNaN(coeff)) {
+                    alert("Please enter a valid custom name and thermal coefficient.");
+                    return;
+                }
+            } else {
+                name = typeSelect.options[typeSelect.selectedIndex].text.split(' - ')[0];
+                coeff = parseFloat(typeSelect.value);
+            }
+
+            const width = parseFloat(document.getElementById('eqWidth').value);
+            const depth = parseFloat(document.getElementById('eqDepth').value);
+
+            if (!width || !depth) {
+                alert("Please enter valid dimensions in millimeters.");
+                return;
+            }
+
+            const area = (width / 1000) * (depth / 1000);
+            const flowRate = area * coeff;
+
+            const item = {
+                id: Date.now(),
+                name: name,
+                width: width,
+                depth: depth,
+                area: area,
+                coeff: coeff,
+                flowRate: flowRate
+            };
+
+            equipmentList.push(item);
+            renderTable();
+            calculateTotal();
+
+            document.getElementById('eqWidth').value = '';
+            document.getElementById('eqDepth').value = '';
+            if (typeSelect.value === "custom") {
+                document.getElementById('customName').value = '';
+                document.getElementById('customCoeff').value = '';
+            }
+        }
+
+        function removeEquipment(id) {
+            equipmentList = equipmentList.filter(item => item.id !== id);
+            renderTable();
+            calculateTotal();
+        }
+
+        function renderTable() {
+            const tbody = document.querySelector('#equipmentTable tbody');
+            tbody.innerHTML = '';
+
+            equipmentList.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.width} x ${item.depth}</td>
+                    <td>${item.coeff.toFixed(2)}</td>
+                    <td>${item.flowRate.toFixed(3)}</td>
+                    <td>${(item.flowRate * 1000).toFixed(0)}</td>
+                    <td class="no-print"><button class="remove-btn" onclick="removeEquipment(${item.id})">Remove</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function calculateTotal() {
+            const baseExtract = equipmentList.reduce((sum, item) => sum + item.flowRate, 0);
+            const canopyFactorSelect = document.getElementById('canopyFactor');
+            const canopyFactor = parseFloat(canopyFactorSelect.value);
+            const makeupPercent = parseFloat(document.getElementById('makeupPercent').value) / 100;
+            
+            const totalExtract = baseExtract * canopyFactor;
+            const makeupAir = totalExtract * makeupPercent;
+
+            document.getElementById('baseExtract').innerText = `${baseExtract.toFixed(3)} m³/s`;
+            document.getElementById('multiplierDisplay').innerText = `x ${canopyFactor.toFixed(2)}`;
+            
+            document.getElementById('totalExtract').innerText = `${(totalExtract * 1000).toFixed(0)} l/s`;
+            document.getElementById('totalExtractAlt').innerText = 
+                `${totalExtract.toFixed(3)} m³/s | ${(totalExtract * CFM_MULTIPLIER).toFixed(0)} CFM`;
+
+            document.getElementById('makeupAir').innerText = `${(makeupAir * 1000).toFixed(0)} l/s`;
+            document.getElementById('makeupAirAlt').innerText = 
+                `${makeupAir.toFixed(3)} m³/s | ${(makeupAir * CFM_MULTIPLIER).toFixed(0)} CFM`;
+        }
+
+        function exportToCSV() {
+            if (equipmentList.length === 0) {
+                alert("Please add at least one piece of equipment to export.");
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Equipment Name,Width (mm),Depth (mm),Area (m2),Thermal Coefficient,Extract Rate (m3/s),Extract Rate (l/s)\n";
+
+            equipmentList.forEach(function(item) {
+                let row = `"${item.name}",${item.width},${item.depth},${item.area.toFixed(3)},${item.coeff.toFixed(2)},${item.flowRate.toFixed(3)},${(item.flowRate * 1000).toFixed(0)}`;
+                csvContent += row + "\n";
+            });
+
+            const baseExtract = equipmentList.reduce((sum, item) => sum + item.flowRate, 0);
+            const canopyFactor = parseFloat(document.getElementById('canopyFactor').value);
+            const makeupPercent = parseFloat(document.getElementById('makeupPercent').value) / 100;
+            const totalExtract = baseExtract * canopyFactor;
+            const makeupAir = totalExtract * makeupPercent;
+
+            csvContent += `\n`; 
+            csvContent += `Base Equipment Extraction Rate (m3/s),,,,,${baseExtract.toFixed(3)}\n`;
+            csvContent += `Canopy Multiplier Factor,,,,,${canopyFactor.toFixed(2)}\n`;
+            csvContent += `TOTAL REQUIRED EXHAUST RATE (m3/s),,,,,${totalExtract.toFixed(3)}\n`;
+            csvContent += `REQUIRED MAKE-UP SUPPLY AIR (m3/s),,,,,${makeupAir.toFixed(3)}\n`;
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            
+            let projectName = document.getElementById('projName').value.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            if (!projectName) projectName = "project";
+            
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `DW172_Equipment_Schedule_${projectName}.csv`);
+            document.body.appendChild(link);
+            
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function saveData() {
+            const data = {
+                projName: document.getElementById('projName').value,
+                projLoc: document.getElementById('projLoc').value,
+                clientName: document.getElementById('clientName').value,
+                designerName: document.getElementById('designerName').value,
+                docDate: document.getElementById('docDate').value,
+                hoodTag: document.getElementById('hoodTag').value,
+                hoodLoc: document.getElementById('hoodLoc').value,
+                canopyFactor: document.getElementById('canopyFactor').value,
+                makeupPercent: document.getElementById('makeupPercent').value,
+                equipmentList: equipmentList
+            };
+
+            const dataStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            
+            let filename = document.getElementById('hoodTag').value.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            if (!filename) filename = "calc_save";
+            
+            link.setAttribute("href", url);
+            link.setAttribute("download", `DW172_${filename}.json`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function loadData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    document.getElementById('projName').value = data.projName || '';
+                    document.getElementById('projLoc').value = data.projLoc || '';
+                    document.getElementById('clientName').value = data.clientName || '';
+                    document.getElementById('designerName').value = data.designerName || '';
+                    document.getElementById('docDate').value = data.docDate || '';
+                    document.getElementById('hoodTag').value = data.hoodTag || '';
+                    document.getElementById('hoodLoc').value = data.hoodLoc || '';
+                    
+                    document.getElementById('canopyFactor').value = data.canopyFactor || '1.15';
+                    document.getElementById('makeupPercent').value = data.makeupPercent || '85';
+                    
+                    equipmentList = data.equipmentList || [];
+                    
+                    renderTable();
+                    calculateTotal();
+                } catch (err) {
+                    alert("Error loading file. Please ensure it is a valid save file.");
+                }
+            };
+            reader.readAsText(file);
+            
+            event.target.value = "";
+        }
+
+        // Register Service Worker for Offline PWA support
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(registration => console.log('ServiceWorker registered'))
+                    .catch(error => console.log('ServiceWorker registration failed:', error));
+            });
+        }
+    </script>
+</body>
+</html>
