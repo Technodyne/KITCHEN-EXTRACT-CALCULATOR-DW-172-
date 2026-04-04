@@ -483,6 +483,44 @@
         }
 
         /* ============================================================
+           MOBILE & TABLET RESPONSIVENESS (Screen Only)
+        ============================================================ */
+        @media screen and (max-width: 850px) {
+            .form-grid[style] { grid-template-columns: 1fr 1fr !important; }
+            .form-group.span-2 { grid-column: span 2 !important; }
+            .add-row { grid-template-columns: 1fr 1fr; }
+            .add-row .form-group:first-child { grid-column: span 2; }
+            .add-row .form-group:last-child { grid-column: span 2; }
+            .custom-row { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media screen and (max-width: 600px) {
+            .topbar { height: auto; flex-direction: column; padding: 16px; gap: 14px; }
+            .topbar-actions { width: 100%; justify-content: center; flex-wrap: wrap; }
+            .save-indicator { width: 100%; justify-content: center; margin-right: 0; margin-bottom: 5px; }
+            .btn { flex: 1 1 calc(50% - 10px); justify-content: center; padding: 10px; }
+            #themeToggleBtn { flex: 0 0 auto; }
+            
+            .main { padding: 15px 10px; }
+            .card-body { padding: 16px; }
+            
+            .form-grid[style] { grid-template-columns: 1fr !important; }
+            .form-group.span-2 { grid-column: span 1 !important; }
+            
+            .add-row { grid-template-columns: 1fr; }
+            .add-row .form-group:first-child, .add-row .form-group:last-child { grid-column: span 1; }
+            .custom-row { grid-template-columns: 1fr; }
+            .custom-row .form-group[style] { grid-column: span 1 !important; }
+            
+            .param-grid { grid-template-columns: 1fr; }
+            .results-big { grid-template-columns: 1fr; }
+            
+            .results-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+            
+            .eq-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        }
+
+        /* ============================================================
            PRINT / PDF STYLES — CLEAN, WHITE, PROFESSIONAL
         ============================================================ */
         @media print {
